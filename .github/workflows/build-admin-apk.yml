@@ -30,6 +30,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html admin.js admin.css config.js bulk-import.html www/
+          cp firebase-messaging-sw.js www/ || true
+          
       - name: Sync Android
         run: npx cap sync android
 
