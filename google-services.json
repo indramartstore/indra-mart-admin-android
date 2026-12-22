@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "486603910169",
+    "project_id": "indra-mart-fbe96",
+    "storage_bucket": "indra-mart-fbe96.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:486603910169:android:c7786aee6200b122ad0e88",
+        "android_client_info": {
+          "package_name": "com.indramartstore.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBM4_uaipUld2okP7yS0SO6eFhxDkBAJfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:486603910169:android:abc6393c0270a795ad0e88",
+        "android_client_info": {
+          "package_name": "com.indramartstore.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBM4_uaipUld2okP7yS0SO6eFhxDkBAJfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
