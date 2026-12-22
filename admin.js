@@ -59,30 +59,101 @@
     return data;
   };
 
-  // ADMIN-ONLY WEB PUSH: token is stored against the authenticated admin account.
+  // Native Android FCM + Web Push fallback. Token is stored for the logged-in admin.
+  let nativePushListenersAdded = false;
+
+  async function savePushToken(token) {
+    if (!token) throw new Error("Firebase FCM token नहीं मिला।");
+    const { error } = await client.from("admin_push_subscriptions").upsert({
+      user_id: currentUser.id,
+      fcm_token: token,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "fcm_token" });
+    if (error) throw error;
+  }
+
+  async function enableNativeAdminPush() {
+    const capacitor = window.Capacitor;
+    const PushNotifications = capacitor?.Plugins?.PushNotifications;
+    if (!PushNotifications) {
+      throw new Error("Native Push plugin उपलब्ध नहीं है। नया APK GitHub Actions से build करके install करें।");
+    }
+
+    const permission = await PushNotifications.requestPermissions();
+    if (permission.receive !== "granted") {
+      throw new Error("Android notification permission Allow करें, फिर दोबारा कोशिश करें।");
+    }
+
+    if (!nativePushListenersAdded) {
+      nativePushListenersAdded = true;
+      await PushNotifications.addListener("registration", async token => {
+        try {
+          await savePushToken(token.value);
+          say("pushMsg", "इस Admin फोन पर order notifications चालू हो गई हैं।");
+        } catch (err) {
+          say("pushMsg", "FCM token save नहीं हुआ: " + (err.message || String(err)), true);
+        }
+      });
+      await PushNotifications.addListener("registrationError", error => {
+        say("pushMsg", "FCM registration error: " + (error?.error || "Unknown error"), true);
+      });
+      await PushNotifications.addListener("pushNotificationReceived", notification => {
+        say("pushMsg", (notification?.title || "Indra Mart") + ": " + (notification?.body || "नई order notification मिली।"));
+      });
+      await PushNotifications.addListener("pushNotificationActionPerformed", notification => {
+        say("pushMsg", "Order notification खोली गई।");
+      });
+    }
+
+    // Android 8+ notification channel for order alerts.
+    try {
+      await PushNotifications.createChannel({
+        id: "orders",
+        name: "Order Notifications",
+        description: "Indra Mart new order alerts",
+        importance: 5,
+        visibility: 1,
+        sound: "default",
+        vibration: true
+      });
+    } catch (_) { /* Channel may already exist or be unsupported. */ }
+
+    say("pushMsg", "Firebase से फोन register हो रहा है...");
+    await PushNotifications.register();
+  }
+
+  async function enableWebAdminPush() {
+    if (!window.firebase || !window.INDRA_FIREBASE_CONFIG || !window.INDRA_FIREBASE_VAPID_KEY) {
+      throw new Error("Firebase Web configuration नहीं मिली।");
+    }
+    if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+      throw new Error("इस browser में Web Push उपलब्ध नहीं है।");
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("Notification permission Allow करें, फिर दोबारा कोशिश करें।");
+    if (!firebase.apps.length) firebase.initializeApp(window.INDRA_FIREBASE_CONFIG);
+    const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: window.INDRA_FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
+    await savePushToken(token);
+    say("pushMsg", "इस Admin browser पर order notifications चालू हो गई हैं।");
+    messaging.onMessage(payload => {
+      const title = payload?.notification?.title || "Indra Mart - New Order";
+      const body = payload?.notification?.body || "आपके store पर नई order आई है।";
+      if (Notification.permission === "granted") new Notification(title, { body, icon: "./icon-192.png" });
+    });
+  }
+
   async function enableAdminPush() {
     const button = $("enablePushBtn");
     button.disabled = true;
     say("pushMsg", "Notification permission माँगी जा रही है...");
     try {
       if (!currentUser) throw new Error("पहले Admin login करें।");
-      if (!window.firebase || !window.INDRA_FIREBASE_CONFIG || !window.INDRA_FIREBASE_VAPID_KEY) throw new Error("Firebase Web configuration नहीं मिली।");
-      if (!("serviceWorker" in navigator) || !("Notification" in window)) throw new Error("इस browser में Web Push उपलब्ध नहीं है। Chrome में Admin Panel खोलें।");
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") throw new Error("Notification permission Allow करें, फिर दोबारा कोशिश करें।");
-      if (!firebase.apps.length) firebase.initializeApp(window.INDRA_FIREBASE_CONFIG);
-      const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-      const messaging = firebase.messaging();
-      const token = await messaging.getToken({ vapidKey: window.INDRA_FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
-      if (!token) throw new Error("FCM token नहीं मिला। Chrome notification permission और HTTPS जाँचें।");
-      const { error } = await client.from("admin_push_subscriptions").upsert({ user_id: currentUser.id, fcm_token: token, updated_at: new Date().toISOString() }, { onConflict: "fcm_token" });
-      if (error) throw error;
-      say("pushMsg", "इस Admin फोन पर order notifications चालू हो गई हैं।");
-      messaging.onMessage(payload => {
-        const title = payload?.notification?.title || "Indra Mart - New Order";
-        const body = payload?.notification?.body || "आपके store पर नई order आई है।";
-        if (Notification.permission === "granted") new Notification(title, { body, icon: "./icon-192.png" });
-      });
+      if (!client) throw new Error("Supabase connection उपलब्ध नहीं है।");
+      const isNative = !!(window.Capacitor?.isNativePlatform?.() || window.Capacitor?.getPlatform?.() === "android");
+      if (isNative) await enableNativeAdminPush();
+      else await enableWebAdminPush();
     } catch (err) {
       say("pushMsg", err.message || String(err), true);
     } finally {
