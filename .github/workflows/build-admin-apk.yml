@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Native Push Notifications
+        run: npm install @capacitor/push-notifications@^7.0.0
+
       - name: Add Android platform
         run: npx cap add android
 
@@ -35,7 +39,12 @@ jobs:
           mkdir -p www
           cp index.html admin.js admin.css config.js bulk-import.html www/
           cp firebase-messaging-sw.js www/ || true
-          
+
+      - name: Add Firebase Android config
+        run: |
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+
       - name: Sync Android
         run: npx cap sync android
 
