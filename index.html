@@ -10,7 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=20261223-admin-v2"></script>
+  <script defer src="admin.js?v=20261223-admin-v3"></script>
 </head>
 <body>
   <main class="shell">
@@ -76,7 +76,12 @@
 
       <section id="categoriesSection" class="section hidden">
         <div class="section-head"><div><h2>Categories</h2><p class="muted">Grocery की categories जोड़ें और manage करें।</p></div></div>
-        <form id="categoryForm" class="panel inline-form"><input id="categoryName" required placeholder="New category name"><button class="btn btn-primary" type="submit">Add Category</button></form>
+        <form id="categoryForm" class="panel category-form">
+          <label>Category name<input id="categoryName" required placeholder="e.g. Beauty & Cosmetics"></label>
+          <label>Category photo URL<input id="categoryImageUrl" type="url" placeholder="https://... (photo link)"></label>
+          <button class="btn btn-primary" type="submit">Add Category</button>
+        </form>
+        <p class="muted">हर category की फोटो यहाँ से जोड़ें या बदलें। फोटो का सीधा HTTPS image link डालें।</p>
         <p id="categoryMsg" class="message"></p>
         <div id="categoryList" class="category-list"></div>
       </section>

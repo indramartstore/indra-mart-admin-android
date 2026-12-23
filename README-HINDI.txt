@@ -33,3 +33,13 @@ ANDROID APK BUILD:
   count login करके ही verify होगी.
 - Category images/subcategories के लिए मौजूदा DB schema की जाँच और अलग migration
   आवश्यक हो सकती है; इस build में कोई database schema destructive change नहीं है.
+
+
+V3 CATEGORY PHOTO + BEAUTY UPDATE
+1) Supabase Dashboard > SQL Editor खोलें।
+2) CATEGORY-IMAGES-AND-BEAUTY.sql फाइल का पूरा SQL paste करके Run करें।
+3) Admin Panel refresh करें > Categories खोलें।
+4) हर category के सामने Add photo / Change photo दबाकर HTTPS direct image URL डालें।
+5) Beauty & Cosmetics category SQL चलाने के बाद अपने आप दिखाई देगी।
+
+नोट: इस update में category photo URL save करने की सुविधा है। Photos के direct HTTPS links आपको देने/चुनने होंगे; कोई बाहरी catalogue अपने आप copy नहीं होता।

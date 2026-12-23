@@ -299,7 +299,21 @@
   $("productPriceFilter")?.addEventListener("change", () => { productPage = 0; renderProducts(); });
   $("refreshOrders").addEventListener("click", loadOrders);
 
-  // CATEGORIES
+  // CATEGORIES: image_url is added by CATEGORY-IMAGES-AND-BEAUTY.sql.
+  const categoryEmoji = name => {
+    const n = String(name || "").toLowerCase();
+    if (/beauty|cosmetic|make.?up|skin|hair/.test(n)) return "💄";
+    if (/atta|flour|rice|dal|grain|poha|daliya/.test(n)) return "🌾";
+    if (/fruit/.test(n)) return "🍎";
+    if (/vegetable|sabzi|veggie/.test(n)) return "🥦";
+    if (/dairy|milk|paneer|cheese/.test(n)) return "🥛";
+    if (/snack|biscuit|namkeen|chips/.test(n)) return "🍪";
+    if (/drink|beverage|juice|water/.test(n)) return "🥤";
+    if (/clean|home|household/.test(n)) return "🧹";
+    if (/personal|care/.test(n)) return "🧴";
+    return "🛒";
+  };
+
   async function loadCategories() {
     const { data, error } = await client
       .from("categories")
@@ -331,15 +345,43 @@
   function renderCategories() {
     $("categoryList").innerHTML = categories.length
       ? categories.map(c => `
-          <div class="category-row">
-            <strong>${escapeHtml(c.name)}</strong>
-            <button class="btn btn-light tiny"
-              data-category-delete="${escapeHtml(c.id)}">
-              Delete
-            </button>
+          <div class="category-row category-row-image">
+            <div class="category-identity">
+              ${c.image_url
+                ? `<img class="category-thumb" src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"> <span class="category-fallback" hidden>${categoryEmoji(c.name)}</span>`
+                : `<span class="category-fallback">${categoryEmoji(c.name)}</span>`}
+              <div class="category-info"><strong>${escapeHtml(c.name)}</strong><small>${c.image_url ? "Photo added" : "Photo not added yet"}</small></div>
+            </div>
+            <div class="category-actions">
+              <button class="btn btn-light tiny" data-category-photo="${escapeHtml(c.id)}">${c.image_url ? "Change photo" : "Add photo"}</button>
+              <button class="btn btn-light tiny" data-category-delete="${escapeHtml(c.id)}">Delete</button>
+            </div>
           </div>
         `).join("")
       : '<div class="empty">अभी कोई category नहीं है।</div>';
+
+    document.querySelectorAll("[data-category-photo]").forEach(b => {
+      b.addEventListener("click", async () => {
+        const category = categories.find(c => String(c.id) === b.dataset.categoryPhoto);
+        if (!category) return;
+        const current = category.image_url || "";
+        const entered = prompt("इस category की फोटो का सीधा HTTPS image URL डालें:", current);
+        if (entered === null) return;
+        const imageUrl = entered.trim();
+        if (imageUrl && !/^https:\/\//i.test(imageUrl)) {
+          say("categoryMsg", "कृपया https:// से शुरू होने वाला फोटो URL डालें।", true);
+          return;
+        }
+        const { error } = await client.from("categories")
+          .update({ image_url: imageUrl || null }).eq("id", category.id);
+        if (error) {
+          say("categoryMsg", "Photo save नहीं हुई: " + error.message, true);
+          return;
+        }
+        say("categoryMsg", "Category photo save हो गई।");
+        await loadCategories();
+      });
+    });
 
     document.querySelectorAll("[data-category-delete]").forEach(b => {
       b.addEventListener("click", async () => {
@@ -367,11 +409,16 @@
     e.preventDefault();
 
     const name = $("categoryName").value.trim();
+    const imageUrl = $("categoryImageUrl").value.trim();
     if (!name) return;
+    if (imageUrl && !/^https:\/\//i.test(imageUrl)) {
+      say("categoryMsg", "कृपया https:// से शुरू होने वाला फोटो URL डालें।", true);
+      return;
+    }
 
     const { error } = await client
       .from("categories")
-      .insert({ name });
+      .insert({ name, image_url: imageUrl || null });
 
     if (error) {
       say("categoryMsg", error.message, true);
@@ -379,6 +426,7 @@
     }
 
     $("categoryName").value = "";
+    $("categoryImageUrl").value = "";
     say("categoryMsg", "Category added.");
     await loadCategories();
   });

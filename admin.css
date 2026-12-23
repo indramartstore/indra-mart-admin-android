@@ -26,3 +26,8 @@ label{font-size:13px;font-weight:650}input,select,textarea{font:inherit;color:va
 .toolbar select{min-width:150px}
 .stat{min-width:0}
 @media(max-width:640px){.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.toolbar select{width:100%;min-width:0}.product-pager{position:sticky;bottom:8px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;z-index:3;box-shadow:0 4px 18px #00000012}}
+
+/* v3 category photo management */
+.category-form{display:grid;grid-template-columns:1fr 1.4fr auto;align-items:end;gap:12px;padding:14px;margin:16px 0}
+.category-row-image{gap:12px;min-width:0}.category-identity{display:flex;align-items:center;gap:12px;min-width:0}.category-thumb,.category-fallback{width:58px;height:58px;flex:0 0 58px;border-radius:12px;object-fit:cover;background:#edf5ef}.category-fallback{display:grid;place-items:center;font-size:27px}.category-info{min-width:0}.category-info strong,.category-info small{display:block}.category-info small{font-size:12px;color:var(--muted)}.category-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.category-form{grid-template-columns:1fr}.category-row-image{align-items:flex-start}.category-thumb,.category-fallback{width:50px;height:50px;flex-basis:50px}.category-actions{flex-direction:column}.category-actions .btn{white-space:nowrap}}
