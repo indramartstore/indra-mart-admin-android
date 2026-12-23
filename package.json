@@ -1,17 +1,9 @@
 {
-  "name": "indra-mart-admin-android",
-  "version": "1.0.0",
+  "name": "indra-mart-admin-v2",
+  "version": "2.0.0",
   "private": true,
-  "description": "Indra Mart Admin Android wrapper",
-  "scripts": {
-    "build:android": "cap sync android"
-  },
-  "dependencies": {
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/push-notifications": "^7.0.0"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^7.0.0",
-    "@capacitor/android": "^7.0.0"
-  }
+  "description": "Indra Mart Admin Website and Android APK",
+  "scripts": {"build:android": "cap sync android"},
+  "dependencies": {"@capacitor/core": "^7.0.0", "@capacitor/push-notifications": "^7.0.0"},
+  "devDependencies": {"@capacitor/cli": "^7.0.0", "@capacitor/android": "^7.0.0"}
 }

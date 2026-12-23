@@ -10,7 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=20261222-admin-push-1"></script>
+  <script defer src="admin.js?v=20261223-admin-v2"></script>
 </head>
 <body>
   <main class="shell">
@@ -36,6 +36,7 @@
       <section class="panel" style="margin:12px 0;padding:14px"><strong>Admin order alerts</strong><p class="muted">इस Admin फोन पर नई Order की background notification चालू करें।</p><button id="enablePushBtn" class="btn btn-primary" type="button">Enable order notifications on this phone</button><p id="pushMsg" class="message" role="status"></p></section>
       <div class="stats">
         <article class="stat"><span>Active Products</span><strong id="statProducts">—</strong></article>
+        <article class="stat"><span>Price Not Set</span><strong id="statMissingPrices">—</strong></article>
         <article class="stat"><span>Total Orders</span><strong id="statOrders">—</strong></article>
         <article class="stat"><span>Pending Orders</span><strong id="statPending">—</strong></article>
       </div>
@@ -49,7 +50,8 @@
 
       <section id="productsSection" class="section">
         <div class="section-head"><div><h2>Products</h2><p class="muted">Product name, photo, price, stock और visibility मैनेज करें।</p></div><button id="showAddProduct" class="btn btn-primary">+ Add Product</button></div>
-        <div class="toolbar"><input id="productSearch" placeholder="Search product..."><select id="productCategoryFilter"><option value="">All categories</option></select></div>
+        <div class="toolbar"><input id="productSearch" placeholder="Search product..."><select id="productCategoryFilter"><option value="">All categories</option></select><select id="productPriceFilter"><option value="all">All prices</option><option value="missing">Price not set</option><option value="set">Price added</option></select></div>
+        <p id="productLoadSummary" class="muted" aria-live="polite">Products load होंगे।</p>
         <form id="productForm" class="panel form-grid hidden">
           <h3 id="productFormTitle">Add New Product</h3>
           <input id="productId" type="hidden">
@@ -69,6 +71,7 @@
           <p id="productMsg" class="message wide"></p>
         </form>
         <div id="productList" class="product-list"><div class="empty">Login करके products load करें।</div></div>
+        <div id="productPager" class="product-pager"></div>
       </section>
 
       <section id="categoriesSection" class="section hidden">

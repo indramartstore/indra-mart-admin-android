@@ -1,19 +1,35 @@
-INDRA MART BULK UPLOAD ADD-ON
+INDRA MART ADMIN V2 — WEBSITE + ANDROID APK
 
-This adds a separate bulk-import page. It does not directly modify your GitHub repository.
+यह नया Admin Panel उसी Supabase project और existing tables का उपयोग करता है।
+इसमें मौजूदा Admin Login, Product Edit/Add/Hide, Category management, Orders,
+Store Settings और Admin notification flow रखा गया है।
 
-INSTALL:
-1. Open the GitHub repository: indramartstore/admin
-2. Upload bulk-import.html to the repository root (same folder as index.html and config.js).
-3. Commit the change.
-4. First sign in to the Admin Panel in the same browser.
-5. Open: https://indramartstore.github.io/admin/bulk-import.html
-6. Choose your updated CSV and review the preview.
-7. Tap Import Products once and wait for the result.
+V2 सुधार:
+1) Products को 1,000-1,000 के pages में fetch करता है, ताकि Supabase की default
+   1,000-row response cap के कारण Products गायब न हों।
+2) Admin dashboard पर Price Not Set count दिखाता है।
+3) Price Not Set / Price Added filter जोड़ा गया है।
+4) बिना Price वाले Products सूची में सबसे नीचे रहते हैं।
+5) Product list को 50 rows प्रति page में दिखाता है ताकि फोन पर उपयोग आसान रहे।
 
-IMPORTANT:
-- Keep the existing config.js in the same folder. Do not replace it.
-- Do not upload any service_role/secret key. The page uses the existing publishable key.
-- Empty CSV prices are stored as NULL; no prices are invented.
-- Existing product rows matching the same English name + category are updated; other rows are inserted.
-- This page imports product data only. Image URLs remain blank if blank in CSV.
+WEBSITE DEPLOY:
+- GitHub repository में इस ZIP की files upload/replace करें (root folder में).
+- GitHub Pages enable करें; config.js में मौजूदा Supabase URL + publishable key है.
+- GitHub Pages URL पर index.html खुलेगा.
+
+ANDROID APK BUILD:
+- Repository को GitHub पर push करें.
+- Actions > Build Indra Mart Admin APK > Run workflow.
+- Build पूरा होने पर Actions artifact 'Indra-Mart-Admin-APK' डाउनलोड करें.
+- यह workflow debug APK बनाता है; Play Store release के लिए अलग signed release build चाहिए.
+
+सुरक्षा:
+- Browser APK में केवल Supabase publishable/anon key रखें.
+- service_role / sb_secret key कभी ZIP, GitHub या APK में न डालें.
+- Admin access Supabase Auth + profiles.role='admin' से नियंत्रित है.
+
+महत्वपूर्ण:
+- Product loading का pagination fix source में लागू है; live database की वास्तविक row
+  count login करके ही verify होगी.
+- Category images/subcategories के लिए मौजूदा DB schema की जाँच और अलग migration
+  आवश्यक हो सकती है; इस build में कोई database schema destructive change नहीं है.

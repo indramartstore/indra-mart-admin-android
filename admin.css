@@ -18,3 +18,11 @@ label{font-size:13px;font-weight:650}input,select,textarea{font:inherit;color:va
 .orders-list{display:grid;gap:12px;margin-top:16px}.order-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.order-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.order-card p{margin:7px 0}.order-card select{max-width:240px}.settings-list{padding:18px;max-width:650px}.setting{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.switch input{display:none}.switch span{display:block;width:46px;height:26px;background:#cbd5ce;border-radius:30px;position:relative;cursor:pointer}.switch span:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:white;border-radius:50%;transition:.15s}.switch input:checked+span{background:var(--green)}.switch input:checked+span:after{left:23px}
 .empty{background:#fff;border:1px dashed #cbd8cf;border-radius:12px;padding:25px;text-align:center;color:var(--muted)}footer{text-align:center;color:#839087;font-size:12px;padding:28px 0 8px}
 @media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.product-row{grid-template-columns:54px minmax(0,1fr) 90px;gap:9px}.product-row img{width:54px;height:54px}.product-row .stock-col{display:none}.product-row .product-actions{grid-column:2/-1}.toolbar{flex-direction:column}.toolbar select{max-width:none}.form-grid{grid-template-columns:1fr}.form-grid h3,.wide{grid-column:auto}.welcome-row{align-items:flex-start}.secure-pill{font-size:10px}}
+
+
+/* v2: responsive controls and product paging */
+.product-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 4px;color:var(--muted,#667085);font-size:14px}
+.product-pager>div{display:flex;gap:8px}
+.toolbar select{min-width:150px}
+.stat{min-width:0}
+@media(max-width:640px){.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.toolbar select{width:100%;min-width:0}.product-pager{position:sticky;bottom:8px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;z-index:3;box-shadow:0 4px 18px #00000012}}

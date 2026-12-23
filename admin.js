@@ -19,6 +19,9 @@
   let products = [];
   let categories = [];
   let controls = null;
+  let productPage = 0;
+  const PRODUCT_PAGE_SIZE = 50;
+  let productPriceFilter = "all";
 
   const escapeHtml = value =>
     String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -291,8 +294,9 @@
     $("productForm").reset();
   });
 
-  $("productSearch").addEventListener("input", renderProducts);
-  $("productCategoryFilter").addEventListener("change", renderProducts);
+  $("productSearch").addEventListener("input", () => { productPage = 0; renderProducts(); });
+  $("productCategoryFilter").addEventListener("change", () => { productPage = 0; renderProducts(); });
+  $("productPriceFilter")?.addEventListener("change", () => { productPage = 0; renderProducts(); });
   $("refreshOrders").addEventListener("click", loadOrders);
 
   // CATEGORIES
@@ -379,107 +383,88 @@
     await loadCategories();
   });
 
-  // PRODUCTS
+  // PRODUCTS: fetch every row in 1,000-row pages (Supabase default cap).
   async function loadProducts() {
     $("productList").innerHTML =
-      '<div class="empty">Loading products...</div>';
-
-    const { data, error } = await client
-      .from("products")
-      .select("*")
-      .order("name_en");
-
-    if (error) {
-      $("productList").innerHTML =
-        '<div class="empty">Products error: ' +
-        escapeHtml(error.message) + '</div>';
-      return;
+      '<div class="empty">सभी Products लोड हो रहे हैं...</div>';
+    const all = [];
+    const batchSize = 1000;
+    try {
+      for (let from = 0; ; from += batchSize) {
+        const to = from + batchSize - 1;
+        const { data, error } = await client
+          .from("products")
+          .select("*")
+          .order("name_en", { ascending: true })
+          .range(from, to);
+        if (error) throw error;
+        const batch = data || [];
+        all.push(...batch);
+        if (batch.length < batchSize) break;
+      }
+      products = all;
+      productPage = 0;
+      renderProducts();
+      const active = products.filter(p => p.is_active !== false).length;
+      const missing = products.filter(p => p.price == null || p.price === "").length;
+      $("statProducts").textContent = active;
+      if ($("statMissingPrices")) $("statMissingPrices").textContent = missing;
+      if ($("productLoadSummary")) $("productLoadSummary").textContent =
+        `${products.length.toLocaleString("en-IN")} Products loaded · ${missing.toLocaleString("en-IN")} की Price बाकी`;
+    } catch (err) {
+      $("productList").innerHTML = '<div class="empty">Products load error: ' +
+        escapeHtml(err.message || String(err)) + '</div>';
     }
-
-    products = data || [];
-    renderProducts();
-
-    $("statProducts").textContent =
-      products.filter(p => p.is_active !== false).length;
   }
 
   function renderProducts() {
     const q = $("productSearch").value.trim().toLowerCase();
     const cat = $("productCategoryFilter").value;
-
-    const rows = products.filter(p =>
-      (!cat || p.category === cat) &&
-      [
-        p.name_en,
-        p.name_hi,
-        p.brand,
-        p.category
-      ].join(" ").toLowerCase().includes(q)
-    );
-
-    $("productList").innerHTML = rows.length
-      ? rows.map(p => `
+    const priceFilter = $("productPriceFilter")?.value || productPriceFilter;
+    productPriceFilter = priceFilter;
+    const rows = products.filter(p => {
+      const missing = p.price == null || p.price === "";
+      return (!cat || p.category === cat) &&
+        (priceFilter === "all" || (priceFilter === "missing" && missing) || (priceFilter === "set" && !missing)) &&
+        [p.name_en, p.name_hi, p.brand, p.category, p.pack_size].join(" ").toLowerCase().includes(q);
+    }).sort((a,b) => {
+      const am = a.price == null || a.price === "";
+      const bm = b.price == null || b.price === "";
+      if (am !== bm) return am ? 1 : -1;
+      return String(a.name_en || "").localeCompare(String(b.name_en || ""));
+    });
+    const pageCount = Math.max(1, Math.ceil(rows.length / PRODUCT_PAGE_SIZE));
+    productPage = Math.min(productPage, pageCount - 1);
+    const pageRows = rows.slice(productPage * PRODUCT_PAGE_SIZE, (productPage + 1) * PRODUCT_PAGE_SIZE);
+    $("productList").innerHTML = pageRows.length
+      ? pageRows.map(p => `
           <article class="product-row">
-            <img
-              src="${escapeHtml(p.image_url || "https://placehold.co/100x100?text=Product")}"
-              alt=""
-            >
-
-            <div>
-              <h3>${escapeHtml(p.name_hi || p.name_en)}</h3>
+            <img src="${escapeHtml(p.image_url || "https://placehold.co/100x100?text=Product")}" alt="">
+            <div><h3>${escapeHtml(p.name_hi || p.name_en)}</h3>
               <small>${escapeHtml(p.name_en || "")} · ${escapeHtml(p.category || "")}</small>
-              <small>${escapeHtml(p.brand || "")} ${escapeHtml(p.pack_size || "")}</small>
-            </div>
-
-            <div>
-              <strong>${escapeHtml(money(p.price))}</strong>
-              <small>${escapeHtml(p.unit || "PC")}</small>
-            </div>
-
-            <div class="stock-col">
-              <small>Stock</small>
-              <strong>${escapeHtml(p.stock ?? 0)}</strong>
-              <small>${p.is_active === false ? "Hidden" : "Visible"}</small>
-            </div>
-
-            <div class="product-actions">
-              <button class="btn btn-light tiny" data-edit="${escapeHtml(p.id)}">Edit</button>
-              <button class="btn btn-light tiny" data-toggle="${escapeHtml(p.id)}">
-                ${p.is_active === false ? "Show" : "Hide"}
-              </button>
-            </div>
-          </article>
-        `).join("")
+              <small>${escapeHtml(p.brand || "")} ${escapeHtml(p.pack_size || "")}</small></div>
+            <div><strong>${escapeHtml(money(p.price))}</strong><small>${escapeHtml(p.unit || "PC")}</small></div>
+            <div class="stock-col"><small>Stock</small><strong>${escapeHtml(p.stock ?? 0)}</strong><small>${p.is_active === false ? "Hidden" : "Visible"}</small></div>
+            <div class="product-actions"><button class="btn btn-light tiny" data-edit="${escapeHtml(p.id)}">Edit</button>
+              <button class="btn btn-light tiny" data-toggle="${escapeHtml(p.id)}">${p.is_active === false ? "Show" : "Hide"}</button></div>
+          </article>`).join("")
       : '<div class="empty">कोई product नहीं मिला।</div>';
-
-    document.querySelectorAll("[data-edit]").forEach(b => {
-      b.addEventListener("click", () => {
-        openProductForm(
-          products.find(p => String(p.id) === b.dataset.edit)
-        );
-      });
-    });
-
-    document.querySelectorAll("[data-toggle]").forEach(b => {
-      b.addEventListener("click", async () => {
-        const p = products.find(x => String(x.id) === b.dataset.toggle);
-
-        const { error } = await client
-          .from("products")
-          .update({
-            is_active: p.is_active === false,
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", p.id);
-
-        if (error) {
-          alert(error.message);
-          return;
-        }
-
-        await loadProducts();
-      });
-    });
+    const pager = $("productPager");
+    if (pager) pager.innerHTML = `<span>${rows.length.toLocaleString("en-IN")} Products · Page ${productPage+1}/${pageCount}</span>
+      <div><button class="btn btn-light tiny" id="prevProductPage" ${productPage===0?"disabled":""}>Previous</button>
+      <button class="btn btn-light tiny" id="nextProductPage" ${productPage>=pageCount-1?"disabled":""}>Next</button></div>`;
+    $("prevProductPage")?.addEventListener("click", () => { productPage--; renderProducts(); });
+    $("nextProductPage")?.addEventListener("click", () => { productPage++; renderProducts(); });
+    document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () =>
+      openProductForm(products.find(p => String(p.id) === b.dataset.edit))));
+    document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", async () => {
+      const p = products.find(x => String(x.id) === b.dataset.toggle);
+      const { error } = await client.from("products").update({
+        is_active: p.is_active === false, updated_at: new Date().toISOString()
+      }).eq("id", p.id);
+      if (error) { alert(error.message); return; }
+      await loadProducts();
+    }));
   }
 
   function openProductForm(p = null) {
