@@ -1,45 +1,69 @@
-INDRA MART ADMIN V2 — WEBSITE + ANDROID APK
+INDRA MART — FRESH WEBSITE STARTER
+==================================
 
-यह नया Admin Panel उसी Supabase project और existing tables का उपयोग करता है।
-इसमें मौजूदा Admin Login, Product Edit/Add/Hide, Category management, Orders,
-Store Settings और Admin notification flow रखा गया है।
+यह नया प्रोजेक्ट है। पुराने customer orders या पुराने order history को import नहीं किया गया है।
 
-V2 सुधार:
-1) Products को 1,000-1,000 के pages में fetch करता है, ताकि Supabase की default
-   1,000-row response cap के कारण Products गायब न हों।
-2) Admin dashboard पर Price Not Set count दिखाता है।
-3) Price Not Set / Price Added filter जोड़ा गया है।
-4) बिना Price वाले Products सूची में सबसे नीचे रहते हैं।
-5) Product list को 50 rows प्रति page में दिखाता है ताकि फोन पर उपयोग आसान रहे।
+चलाने का तरीका:
+1. ZIP extract करें।
+2. index.html खोलें या किसी static hosting (Netlify / Vercel / GitHub Pages) पर upload करें।
+3. Admin के लिए admin.html खोलें।
+4. Admin में product का price डालें और “Show in store” tick करके Save करें। तभी वह product customer website पर दिखेगा।
 
-WEBSITE DEPLOY:
-- GitHub repository में इस ZIP की files upload/replace करें (root folder में).
-- GitHub Pages enable करें; config.js में मौजूदा Supabase URL + publishable key है.
-- GitHub Pages URL पर index.html खुलेगा.
+Catalogue:
+- 611 grocery catalogue entries शामिल हैं।
+- Source catalogue में अभी किसी item की price नहीं थी और सभी inactive थे। इसलिए कोई product default रूप से खरीदने के लिए live नहीं है।
+- Admin से price set करके activate करें।
 
-ANDROID APK BUILD:
-- Repository को GitHub पर push करें.
-- Actions > Build Indra Mart Admin APK > Run workflow.
-- Build पूरा होने पर Actions artifact 'Indra-Mart-Admin-APK' डाउनलोड करें.
-- यह workflow debug APK बनाता है; Play Store release के लिए अलग signed release build चाहिए.
+IMPORTANT — LIVE BACKEND अभी connect नहीं है:
+यह package working front-end/local preview है। Admin edits, cart और demo orders इसी browser के localStorage में रहते हैं; अलग mobile/browser या Admin device के बीच sync नहीं होंगे।
+Phone OTP, secure customer accounts, server-side orders, payment verification, delivery status, shared admin panel और real deployment के लिए Supabase project + Auth Phone/SMS provider + database policies/configuration connect करना बाकी है।
 
-सुरक्षा:
-- Browser APK में केवल Supabase publishable/anon key रखें.
-- service_role / sb_secret key कभी ZIP, GitHub या APK में न डालें.
-- Admin access Supabase Auth + profiles.role='admin' से नियंत्रित है.
+Security:
+कभी भी Supabase service_role/secret key को browser-side files में न डालें। केवल publishable/anon key का उपयोग RLS के साथ करें।
 
-महत्वपूर्ण:
-- Product loading का pagination fix source में लागू है; live database की वास्तविक row
-  count login करके ही verify होगी.
-- Category images/subcategories के लिए मौजूदा DB schema की जाँच और अलग migration
-  आवश्यक हो सकती है; इस build में कोई database schema destructive change नहीं है.
+Design note:
+JioMart-style grocery shopping layout से प्रेरित है; यह JioMart का official product या exact copied site नहीं है।
 
 
-V3 CATEGORY PHOTO + BEAUTY UPDATE
-1) Supabase Dashboard > SQL Editor खोलें।
-2) CATEGORY-IMAGES-AND-BEAUTY.sql फाइल का पूरा SQL paste करके Run करें।
-3) Admin Panel refresh करें > Categories खोलें।
-4) हर category के सामने Add photo / Change photo दबाकर HTTPS direct image URL डालें।
-5) Beauty & Cosmetics category SQL चलाने के बाद अपने आप दिखाई देगी।
+CATALOGUE UPDATE (30-12-2026)
+Total products: 1583
+Categories: 34
+Existing 611 entries retained; new broad Indian retail categories and pack variants added. New entries have blank prices and remain inactive until Admin verifies details. This is an expanded Indra MART catalogue, not a complete copy of JioMart live catalogue; assortment varies by seller and location.
+\nCatalogue update: 1631 entries across 34 categories. Categories and unpriced products are visible; Add is disabled until Admin sets a confirmed price.\n
 
-नोट: इस update में category photo URL save करने की सुविधा है। Photos के direct HTTPS links आपको देने/चुनने होंगे; कोई बाहरी catalogue अपने आप copy नहीं होता।
+CATALOGUE DISPLAY FIX
+Merged existing 1631 catalogue entries with 988 additional category/pack-size entries. Total: 2619.
+Products are intentionally visible even when price is blank; ADD remains disabled until Admin confirms a positive price and activates the item.
+
+
+CUSTOMER DISPLAY RULE (PRICE / PHOTO)
+All catalogue items remain visible even if price or photo is missing. Missing price is shown as 'Price coming soon' and ADD is disabled. Products with an image URL show the photo; missing/broken photos show 'Photo coming soon'. ADD is enabled only for active products with a confirmed positive price.
+\nSTORE HOURS & PRODUCT DISPLAY UPDATE\n- Orders accepted 6:00 AM to 11:00 PM India time only.\n- Outside these hours Store Closed is shown and add/checkout is disabled.\n- All catalogue products remain visible even when photo or price is missing.\n- Add to Cart requires an active product with a confirmed price above zero; photo is optional.\n- Indra MART charges: delivery ₹40 up to ₹99, ₹35 for ₹100–₹998, free at ₹999+; handling ₹10 up to ₹99, ₹15 for ₹100–₹299; small cart ₹15 up to ₹99; night charge ₹30 from 9 PM to 7 AM IST.\n
+BLINKIT ATTА/RICE/DAL PRICE UPDATE (30-12-2026)
+- Matching catalogue products updated: 6.
+- Prices are based on publicly visible Blinkit Atta/Rice/Dal collection listings, not a verified Gandhidham-specific live quote.
+- Only matching product names and pack sizes were updated; unmatched catalogue products retain Price coming soon.
+- Recheck prices before selling because Blinkit prices and availability can change by delivery location and time.
+
+BLINKIT OIL, GHEE & MASALA PRICE REFERENCE UPDATE (30-12-2026)
+- 8 matching Indra MART catalogue SKUs updated using visible Blinkit category listings.
+- Prices are public listing reference rates; not verified Gandhidham live checkout prices.
+- Only matching brand/product type/pack-size SKUs updated; other products remain unpriced.
+- Blinkit prices and availability can vary by delivery location and time. Verify before publishing for sale.
+
+BLINKIT DAIRY & BREAD PRICE REFERENCE UPDATE (30-12-2026)
+- 5 exact category/pack-size matches updated with visible Blinkit prices.
+- Rates are public Blinkit listing references and are not verified Gandhidham live checkout prices.
+- Unmatched products remain without a price; no assumed pack-size or brand substitution was made.
+
+
+REAL ORDER BACKEND (Supabase)
+-----------------------------
+- Customer checkout now calls the Supabase place_customer_order RPC.
+- Orders are saved in public.orders with a tracking token and pending status.
+- My Orders retrieves status using the private tracking token stored on this device.
+- Admin signs in at admin.html using the existing Supabase Auth account whose profiles.role is admin.
+- Admin can view orders, update order status, and verify/reject UPI payment.
+- New order rows are in Supabase Realtime publication. Push notifications still depend on Firebase service-account and device registration being configured.
+- Customer phone OTP is not enabled by this update; checkout uses the phone number entered by the customer.
+- Product price manager remains local-browser-only and is not yet synced to Supabase products.
